@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'home_screen.dart';
 import '../theme/app_theme.dart';
+import 'home_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -14,141 +15,149 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<_OnboardingSlide> _slides = const [
+  static const List<_OnboardingSlide> _slides = [
     _OnboardingSlide(
-      icon: Icons.receipt_long,
-      title: 'Suis tes dépenses',
-      description: 'Ajoute facilement tes dépenses au quotidien, classées par catégorie, en quelques secondes.',
+      icon: Icons.receipt_long_rounded,
+      title: 'Notez chaque dépense en 3 secondes',
+      description: 'Un montant, une catégorie, et c\'est enregistré. Le pavé numérique est là pour aller vite.',
     ),
     _OnboardingSlide(
-      icon: Icons.pie_chart,
-      title: 'Visualise tes statistiques',
-      description: 'Découvre où part ton argent grâce à des graphiques clairs et détaillés.',
+      icon: Icons.insights_rounded,
+      title: 'Comprenez où part votre argent',
+      description: 'Répartition par catégorie, évolution sur six mois et classement de vos postes de dépense.',
     ),
     _OnboardingSlide(
-      icon: Icons.savings,
-      title: 'Reste dans ton budget',
-      description: 'Définis un budget mensuel et reçois des alertes avant de le dépasser.',
+      icon: Icons.savings_rounded,
+      title: 'Gardez le cap sur votre budget',
+      description: 'Fixez un plafond mensuel : la jauge vous indique en un coup d\'œil ce qu\'il vous reste.',
     ),
   ];
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   Future<void> _finishOnboarding() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('onboardingComplete', true);
     if (mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: TextButton(
-                  onPressed: _finishOnboarding,
-                  child: Text('Passer', style: TextStyle(color: scheme.onSurfaceVariant)),
-                ),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _slides.length,
-                onPageChanged: (index) => setState(() => _currentPage = index),
-                itemBuilder: (context, index) {
-                  final slide = _slides[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 140,
-                          height: 140,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.headerGradient,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.brand.withValues(alpha: 0.3),
-                                blurRadius: 30,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
-                          ),
-                          child: Icon(slide.icon, size: 64, color: Colors.white),
-                        ),
-                        const SizedBox(height: 40),
-                        Text(
-                          slide.title,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          slide.description,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant, height: 1.5),
-                        ),
-                      ],
+    final isLast = _currentPage == _slides.length - 1;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.night,
+        body: Container(
+          decoration: const BoxDecoration(gradient: AppColors.heroGradient),
+          child: SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: TextButton(
+                      onPressed: _finishOnboarding,
+                      style: TextButton.styleFrom(foregroundColor: AppColors.nightMuted),
+                      child: const Text('Passer'),
                     ),
-                  );
-                },
-              ),
-            ),
-
-            // Indicateurs de page
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_slides.length, (index) {
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: _currentPage == index ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: _currentPage == index ? scheme.primary : scheme.outlineVariant,
-                    borderRadius: BorderRadius.circular(4),
                   ),
-                );
-              }),
-            ),
-
-            const SizedBox(height: 32),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: FilledButton(
-                  onPressed: () {
-                    if (_currentPage == _slides.length - 1) {
-                      _finishOnboarding();
-                    } else {
-                      _pageController.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeOut,
-                      );
-                    }
-                  },
-                  child: Text(_currentPage == _slides.length - 1 ? 'Commencer' : 'Suivant'),
                 ),
-              ),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _slides.length,
+                    onPageChanged: (index) => setState(() => _currentPage = index),
+                    itemBuilder: (context, index) {
+                      final slide = _slides[index];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 120,
+                              height: 120,
+                              decoration: BoxDecoration(
+                                color: AppColors.emerald.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(36),
+                                border: Border.all(color: AppColors.emerald.withValues(alpha: 0.35)),
+                              ),
+                              child: Icon(slide.icon, size: 56, color: AppColors.emeraldLight),
+                            ),
+                            const SizedBox(height: 40),
+                            Text(
+                              slide.title,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 30,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              slide.description,
+                              style: const TextStyle(color: AppColors.nightMuted, fontSize: 16, height: 1.5),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 0, 24, 24),
+                  child: Row(
+                    children: [
+                      ...List.generate(_slides.length, (index) {
+                        final active = _currentPage == index;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.only(right: 6),
+                          width: active ? 28 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: active ? AppColors.emerald : Colors.white.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        );
+                      }),
+                      const Spacer(),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.emerald,
+                          foregroundColor: AppColors.night,
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                        ),
+                        onPressed: () {
+                          if (isLast) {
+                            _finishOnboarding();
+                          } else {
+                            _pageController.nextPage(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeOut,
+                            );
+                          }
+                        },
+                        icon: Icon(isLast ? Icons.check_rounded : Icons.arrow_forward_rounded),
+                        label: Text(isLast ? 'Commencer' : 'Suivant'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );
@@ -160,9 +169,5 @@ class _OnboardingSlide {
   final String title;
   final String description;
 
-  const _OnboardingSlide({
-    required this.icon,
-    required this.title,
-    required this.description,
-  });
+  const _OnboardingSlide({required this.icon, required this.title, required this.description});
 }

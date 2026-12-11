@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'onboarding_screen.dart';
 import 'home_screen.dart';
+import '../theme/app_theme.dart';
 
 class StartupScreen extends StatefulWidget {
   const StartupScreen({super.key});
@@ -34,7 +35,8 @@ class _StartupScreenState extends State<StartupScreen> {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
+      backgroundColor: AppColors.night,
+      body: Center(child: CircularProgressIndicator(color: AppColors.emerald)),
     );
   }
 }

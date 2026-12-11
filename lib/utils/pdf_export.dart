@@ -4,6 +4,13 @@ import 'package:printing/printing.dart';
 import 'package:intl/intl.dart';
 import '../models/expense.dart';
 
+// Palette « Émeraude & nuit » de l'application.
+const _night = PdfColor.fromInt(0xFF0F1B2D);
+const _emerald = PdfColor.fromInt(0xFF10B981);
+const _emeraldDeep = PdfColor.fromInt(0xFF059669);
+const _emeraldSoft = PdfColor.fromInt(0xFFD1FAE5);
+const _emeraldPale = PdfColor.fromInt(0xFFECFDF5);
+
 class PdfExporter {
   static Future<void> exportExpenses({
     required List<Expense> expenses,
@@ -32,7 +39,7 @@ class PdfExporter {
           children: [
             pw.Text(
               'Rapport de Dépenses',
-              style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: PdfColors.orange800),
+              style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: _night),
             ),
             pw.SizedBox(height: 4),
             pw.Text(title, style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey700)),
@@ -41,7 +48,7 @@ class PdfExporter {
               'Généré le ${dateFormatter.format(DateTime.now())}',
               style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey500),
             ),
-            pw.Divider(color: PdfColors.orange200, thickness: 1.5),
+            pw.Divider(color: _emerald, thickness: 1.5),
             pw.SizedBox(height: 8),
           ],
         ),
@@ -57,7 +64,7 @@ class PdfExporter {
           pw.Container(
             padding: const pw.EdgeInsets.all(16),
             decoration: pw.BoxDecoration(
-              color: PdfColors.orange50,
+              color: _emeraldPale,
               borderRadius: pw.BorderRadius.circular(8),
             ),
             child: pw.Row(
@@ -69,7 +76,7 @@ class PdfExporter {
                     pw.Text('Total général', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
                     pw.Text(
                       formatter.format(total),
-                      style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: PdfColors.orange900),
+                      style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: _emeraldDeep),
                     ),
                   ],
                 ),
@@ -79,7 +86,7 @@ class PdfExporter {
                     pw.Text('Nombre de dépenses', style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
                     pw.Text(
                       '${expenses.length}',
-                      style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: PdfColors.orange900),
+                      style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: _emeraldDeep),
                     ),
                   ],
                 ),
@@ -101,7 +108,7 @@ class PdfExporter {
             },
             children: [
               pw.TableRow(
-                decoration: const pw.BoxDecoration(color: PdfColors.orange100),
+                decoration: const pw.BoxDecoration(color: _emeraldSoft),
                 children: [
                   _cell('Catégorie', bold: true),
                   _cell('Montant', bold: true),
@@ -136,7 +143,7 @@ class PdfExporter {
             },
             children: [
               pw.TableRow(
-                decoration: const pw.BoxDecoration(color: PdfColors.orange100),
+                decoration: const pw.BoxDecoration(color: _emeraldSoft),
                 children: [
                   _cell('Date', bold: true),
                   _cell('Description', bold: true),

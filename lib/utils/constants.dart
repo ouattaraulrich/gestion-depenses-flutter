@@ -14,18 +14,19 @@ class AppCategories {
     {'name': 'Autres', 'icon': '📦'},
   ];
 
-  /// Couleur propre à chaque catégorie (avatars, graphiques).
+  /// Couleur propre à chaque catégorie (pastilles, graphiques) :
+  /// dix teintes bien séparées sur le cercle chromatique.
   static const Map<String, Color> _colors = {
-    'Nourriture': Color(0xFFF57C00),
-    'Transport': Color(0xFF1E88E5),
-    'Maison': Color(0xFF8E24AA),
-    'Études': Color(0xFF3949AB),
-    'Internet': Color(0xFF00ACC1),
-    'Factures': Color(0xFFF9A825),
-    'Loisirs': Color(0xFFE53935),
-    'Santé': Color(0xFFD81B60),
-    'Vêtements': Color(0xFF43A047),
-    'Autres': Color(0xFF78909C),
+    'Nourriture': Color(0xFFF59E0B),
+    'Factures': Color(0xFFF97316),
+    'Santé': Color(0xFFEF4444),
+    'Loisirs': Color(0xFFEC4899),
+    'Maison': Color(0xFF8B5CF6),
+    'Études': Color(0xFF6366F1),
+    'Transport': Color(0xFF3B82F6),
+    'Internet': Color(0xFF06B6D4),
+    'Vêtements': Color(0xFF14B8A6),
+    'Autres': Color(0xFF64748B),
   };
 
   static String getIcon(String category) {
@@ -36,5 +37,5 @@ class AppCategories {
     return found['icon']!;
   }
 
-  static Color getColor(String category) => _colors[category] ?? const Color(0xFF78909C);
+  static Color getColor(String category) => _colors[category] ?? const Color(0xFF64748B);
 }
