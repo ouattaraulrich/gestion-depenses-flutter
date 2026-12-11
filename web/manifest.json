@@ -1,11 +1,11 @@
 {
-    "name": "mon_premier_app",
-    "short_name": "mon_premier_app",
+    "name": "Gestion Dépenses",
+    "short_name": "Dépenses",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F1B2D",
+    "theme_color": "#0F1B2D",
+    "description": "Suivez vos dépenses, votre budget et vos charges fixes.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

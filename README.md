@@ -4,7 +4,7 @@
   <img src="assets/icon/icon.png" width="120" alt="Icône de l'application">
 </p>
 
-Application mobile Flutter de gestion de dépenses personnelles, avec suivi de budget, statistiques visuelles, dépenses récurrentes et export PDF. Toutes les données sont stockées localement via SQLite — aucune connexion internet requise.
+Application mobile Flutter de gestion de dépenses personnelles, avec suivi de budget, statistiques visuelles, dépenses récurrentes et export PDF. Toutes les données sont stockées localement via SQLite — aucune connexion internet requise. Fonctionne sur Android, iOS et dans le navigateur.
 
 ## 📱 Fonctionnalités
 
@@ -25,7 +25,7 @@ Application mobile Flutter de gestion de dépenses personnelles, avec suivi de b
 | Composant | Technologie |
 |---|---|
 | Framework | Flutter (Dart) |
-| Base de données | SQLite (`sqflite`) |
+| Base de données | SQLite (`sqflite`, et `sqflite_common_ffi_web` dans le navigateur) |
 | Gestion d'état | `provider` |
 | Graphiques | `fl_chart` |
 | Export PDF | `pdf` + `printing` |
@@ -73,6 +73,14 @@ flutter run
 ### Prérequis
 - Flutter SDK installé ([guide officiel](https://docs.flutter.dev/get-started/install))
 - Un émulateur Android/iOS ou un appareil physique connecté
+
+### Lancer dans le navigateur
+
+L'application fonctionne aussi dans Chrome. Les données y sont gardées dans le stockage du navigateur.
+
+```bash
+flutter run -d chrome
+```
 
 
 ## 📸 Captures d'écran
