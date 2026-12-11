@@ -59,10 +59,20 @@ class ExpenseProvider with ChangeNotifier {
     }
   }
 
+  /// Retire la dépense de la liste immédiatement (nécessaire pour Dismissible),
+  /// puis la supprime en base. En cas d'échec, la dépense est restaurée.
   Future<void> deleteExpense(int id) async {
-    await DatabaseHelper.instance.delete(id);
-    _expenses.removeWhere((e) => e.id == id);
+    final index = _expenses.indexWhere((e) => e.id == id);
+    if (index == -1) return;
+    final removed = _expenses.removeAt(index);
     notifyListeners();
+    try {
+      await DatabaseHelper.instance.delete(id);
+    } catch (_) {
+      _expenses.insert(index.clamp(0, _expenses.length), removed);
+      notifyListeners();
+      rethrow;
+    }
   }
 
   void setCategory(String? category) {
@@ -79,6 +89,18 @@ class ExpenseProvider with ChangeNotifier {
     final Map<String, double> totals = {};
     for (var e in _expenses) {
       totals[e.category] = (totals[e.category] ?? 0) + e.amount;
+    }
+    return totals;
+  }
+
+  /// Totaux par catégorie pour le mois en cours uniquement.
+  Map<String, double> get totalsByCategoryThisMonth {
+    final now = DateTime.now();
+    final Map<String, double> totals = {};
+    for (var e in _expenses) {
+      if (e.date.year == now.year && e.date.month == now.month) {
+        totals[e.category] = (totals[e.category] ?? 0) + e.amount;
+      }
     }
     return totals;
   }
@@ -117,7 +139,7 @@ class ExpenseProvider with ChangeNotifier {
   double categoryBudgetProgress(String category) {
     final budget = _categoryBudgets[category];
     if (budget == null || budget == 0) return 0;
-    final spent = totalsByCategory[category] ?? 0;
+    final spent = totalsByCategoryThisMonth[category] ?? 0;
     return (spent / budget).clamp(0.0, 2.0);
   }
 }

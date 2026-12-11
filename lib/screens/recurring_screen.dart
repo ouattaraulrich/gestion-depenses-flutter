@@ -51,7 +51,7 @@ class RecurringScreen extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: Colors.orange.withOpacity(0.15),
+                    backgroundColor: Colors.orange.withValues(alpha: 0.15),
                     child: Text(AppCategories.getIcon(r.category), style: const TextStyle(fontSize: 18)),
                   ),
                   title: Text(r.description, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -129,7 +129,7 @@ class RecurringScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: selectedCategory,
+                      initialValue: selectedCategory,
                       decoration: const InputDecoration(labelText: 'Catégorie'),
                       items: AppCategories.categories.map((cat) {
                         return DropdownMenuItem(
@@ -143,7 +143,7 @@ class RecurringScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
-                      value: selectedDay,
+                      initialValue: selectedDay,
                       decoration: const InputDecoration(labelText: 'Jour du mois'),
                       items: List.generate(28, (i) => i + 1)
                           .map((d) => DropdownMenuItem(value: d, child: Text('Le $d')))

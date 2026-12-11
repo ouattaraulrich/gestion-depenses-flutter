@@ -235,7 +235,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 );
                               },
-                              onDelete: () => provider.deleteExpense(expense.id!),
+                              onDelete: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                try {
+                                  await provider.deleteExpense(expense.id!);
+                                } catch (_) {
+                                  messenger.showSnackBar(
+                                    const SnackBar(content: Text('La suppression a échoué')),
+                                  );
+                                }
+                              },
                             ),
                           );
                         },

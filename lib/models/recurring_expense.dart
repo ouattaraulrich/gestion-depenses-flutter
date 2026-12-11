@@ -33,7 +33,7 @@ class RecurringExpense {
     return RecurringExpense(
       id: map['id'] as int?,
       description: map['description'] as String,
-      amount: map['amount'] as double,
+      amount: (map['amount'] as num).toDouble(),
       category: map['category'] as String,
       dayOfMonth: map['dayOfMonth'] as int,
       startMonth: map['startMonth'] as String,

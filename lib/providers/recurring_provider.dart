@@ -42,7 +42,6 @@ class RecurringProvider with ChangeNotifier {
   Future<int> generateDueExpenses(ExpenseProvider expenseProvider) async {
     await loadRecurring();
     final now = DateTime.now();
-    final currentMonthKey = _monthKey(now);
     int generatedCount = 0;
 
     for (var recurring in List<RecurringExpense>.from(_recurringExpenses)) {

@@ -29,7 +29,7 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: const Text('Activer le thème sombre'),
                   secondary: const Icon(Icons.dark_mode_outlined),
                   value: settings.isDarkMode,
-                  activeColor: Colors.orange,
+                  activeThumbColor: Colors.orange,
                   onChanged: (value) => settings.toggleDarkMode(value),
                 ),
               ),
@@ -42,25 +42,27 @@ class SettingsScreen extends StatelessWidget {
                   color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.attach_money),
-                      title: const Text('Devise'),
-                      subtitle: Text('Devise actuelle : ${settings.currency}'),
-                    ),
-                    ...SettingsProvider.availableCurrencies.map((c) {
-                      return RadioListTile<String>(
-                        title: Text(c),
-                        value: c,
-                        groupValue: settings.currency,
-                        activeColor: Colors.orange,
-                        onChanged: (value) {
-                          if (value != null) settings.setCurrency(value);
-                        },
-                      );
-                    }),
-                  ],
+                child: RadioGroup<String>(
+                  groupValue: settings.currency,
+                  onChanged: (value) {
+                    if (value != null) settings.setCurrency(value);
+                  },
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.attach_money),
+                        title: const Text('Devise'),
+                        subtitle: Text('Devise actuelle : ${settings.currency}'),
+                      ),
+                      ...SettingsProvider.availableCurrencies.map((c) {
+                        return RadioListTile<String>(
+                          title: Text(c),
+                          value: c,
+                          activeColor: Colors.orange,
+                        );
+                      }),
+                    ],
+                  ),
                 ),
               ),
 

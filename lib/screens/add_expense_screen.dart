@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/expense.dart';
 import '../providers/expense_provider.dart';
+import '../providers/settings_provider.dart';
 import '../utils/constants.dart';
 
 class AddExpenseScreen extends StatefulWidget {
@@ -100,7 +101,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F9),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(isEditing ? 'Modifier la dépense' : 'Ajouter une dépense'),
         backgroundColor: Colors.orange,
@@ -123,9 +124,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               controller: _amountController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: 'Montant (FCFA)',
+                labelText: 'Montant (${context.watch<SettingsProvider>().currency})',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: Theme.of(context).cardColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               validator: (value) {
@@ -147,7 +148,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               decoration: InputDecoration(
                 labelText: 'Description',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: Theme.of(context).cardColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               validator: (value) {
@@ -161,11 +162,11 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
             // Catégorie
             DropdownButtonFormField<String>(
-              value: _selectedCategory,
+              initialValue: _selectedCategory,
               decoration: InputDecoration(
                 labelText: 'Catégorie',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: Theme.of(context).cardColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
               items: AppCategories.categories.map((cat) {
@@ -187,7 +188,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 decoration: InputDecoration(
                   labelText: 'Date',
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: Theme.of(context).cardColor,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: Text(

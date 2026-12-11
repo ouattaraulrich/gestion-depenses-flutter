@@ -34,7 +34,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final currency = context.watch<SettingsProvider>().currency;
     final formatter = NumberFormat.currency(locale: 'fr_FR', symbol: currency, decimalDigits: 0);
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F9),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Statistiques'),
         backgroundColor: Colors.orange,
@@ -98,7 +98,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: SizedBox(
@@ -186,7 +186,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               Container(
                 padding: const EdgeInsets.fromLTRB(8, 20, 16, 8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 height: 240,
@@ -243,7 +243,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -292,7 +292,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       result[label] = 0;
     }
 
-    for (var e in provider.expenses) {
+    for (var e in provider.allExpensesUnfiltered) {
       for (int i = 5; i >= 0; i--) {
         final month = DateTime(now.year, now.month - i, 1);
         if (e.date.year == month.year && e.date.month == month.month) {

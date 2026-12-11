@@ -67,7 +67,7 @@ class ExpenseCard extends StatelessWidget {
           leading: Hero(
             tag: 'expense-avatar-${expense.id}',
             child: CircleAvatar(
-              backgroundColor: Colors.orange.withOpacity(0.15),
+              backgroundColor: Colors.orange.withValues(alpha: 0.15),
               child: Text(AppCategories.getIcon(expense.category), style: const TextStyle(fontSize: 20)),
             ),
           ),

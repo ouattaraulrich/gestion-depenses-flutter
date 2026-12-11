@@ -166,7 +166,7 @@ class DatabaseHelper {
     final db = await instance.database;
     final result = await db.rawQuery('SELECT SUM(amount) as total FROM expenses');
     final total = result.first['total'];
-    return total == null ? 0.0 : total as double;
+    return total == null ? 0.0 : (total as num).toDouble();
   }
 
   // ---- BUDGETS ----
@@ -204,7 +204,7 @@ class DatabaseHelper {
       whereArgs: [month],
     );
     if (result.isEmpty) return null;
-    return result.first['amount'] as double;
+    return (result.first['amount'] as num).toDouble();
   }
 
   Future<Map<String, double>> getCategoryBudgets(String month) async {
@@ -216,7 +216,7 @@ class DatabaseHelper {
     );
     final Map<String, double> map = {};
     for (var row in result) {
-      map[row['category'] as String] = row['amount'] as double;
+      map[row['category'] as String] = (row['amount'] as num).toDouble();
     }
     return map;
   }
