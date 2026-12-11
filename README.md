@@ -25,7 +25,7 @@ Application mobile Flutter de gestion de dépenses personnelles, avec suivi de b
 | Graphiques | `fl_chart` |
 | Export PDF | `pdf` + `printing` |
 | Préférences | `shared_preferences` |
-| Dates | `intl` |
+| Dates et traduction | `intl` + `flutter_localizations` |
 
 ## 📂 Structure du projet
 
@@ -37,7 +37,8 @@ lib/
 ├── providers/           # ExpenseProvider, SettingsProvider, RecurringProvider
 ├── screens/              # Écrans (accueil, ajout, stats, paramètres, récurrentes, onboarding)
 ├── widgets/              # Composants réutilisables (cartes, chips, dialogues)
-└── utils/                # Constantes, export PDF
+├── theme/                # Thèmes clair et sombre, couleurs de l'application
+└── utils/                # Constantes (catégories et leurs couleurs), export PDF
 ```
 
 ## 🗄️ Base de données
@@ -71,10 +72,20 @@ flutter run
 
 ## 📸 Captures d'écran
 
+**Thème clair** — accueil, modification d'une dépense, statistiques
+
 <p align="center">
-  <img src="screenshots\Acceuil.jpeg" width="250">
-   <img src="screenshots\Stat.jpeg" width="250">
-  <img src="screenshots\Ajout.jpeg" width="250">
+  <img src="screenshots/accueil.png" width="250" alt="Accueil : synthèse du mois avec budget et dépenses groupées par jour">
+  <img src="screenshots/ajout.png" width="250" alt="Modification d'une dépense : montant, description, date et catégorie">
+  <img src="screenshots/statistiques.png" width="250" alt="Statistiques : chiffres clés, répartition par catégorie et 6 derniers mois">
+</p>
+
+**Thème sombre** — accueil, dépenses récurrentes, réglages
+
+<p align="center">
+  <img src="screenshots/accueil_sombre.png" width="250" alt="Accueil en thème sombre">
+  <img src="screenshots/recurrentes_sombre.png" width="250" alt="Dépenses récurrentes avec total mensuel fixe">
+  <img src="screenshots/reglages_sombre.png" width="250" alt="Réglages : mode sombre et choix de la devise">
 </p>
 
 
