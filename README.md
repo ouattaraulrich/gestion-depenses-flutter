@@ -1,5 +1,9 @@
 # 💰 Gestion Dépenses
 
+<p align="center">
+  <img src="assets/icon/icon.png" width="120" alt="Icône de l'application">
+</p>
+
 Application mobile Flutter de gestion de dépenses personnelles, avec suivi de budget, statistiques visuelles, dépenses récurrentes et export PDF. Toutes les données sont stockées localement via SQLite — aucune connexion internet requise.
 
 ## 📱 Fonctionnalités
@@ -73,19 +77,35 @@ flutter run
 
 ## 📸 Captures d'écran
 
-**Thème clair** — accueil, modification d'une dépense, analyses
+**Accueil** — synthèse du mois, jauge de budget, catégories et transactions groupées par jour
 
 <p align="center">
-  <img src="screenshots/accueil.png" width="250" alt="Accueil : total du mois, jauge de budget, catégories et dépenses groupées par jour">
-  <img src="screenshots/ajout.png" width="250" alt="Modification d'une dépense : montant au pavé numérique, catégorie et date">
-  <img src="screenshots/statistiques.png" width="250" alt="Analyses : total de la période, répartition par catégorie et évolution sur 6 mois">
+  <img src="screenshots/accueil.png" width="250" alt="Accueil : total du mois, jauge de budget à 87 %, catégories et dépenses du jour">
+  <img src="screenshots/accueil_sombre.png" width="250" alt="Accueil en thème sombre">
+  <img src="screenshots/accueil_sombre_suite.png" width="250" alt="Historique des transactions groupées par jour, avec les charges fixes marquées « Auto »">
 </p>
 
-**Thème sombre** — accueil, charges fixes, réglages
+**Saisie d'une dépense** — pavé numérique intégré, catégories en tuiles, date en un geste
 
 <p align="center">
-  <img src="screenshots/accueil_sombre.png" width="250" alt="Accueil en thème sombre">
-  <img src="screenshots/recurrentes_sombre.png" width="250" alt="Charges fixes : total mensuel et prochaine échéance">
+  <img src="screenshots/ajout.png" width="250" alt="Modification d'une dépense : montant, catégorie et date">
+  <img src="screenshots/ajout_sombre.png" width="250" alt="Nouvelle dépense en thème sombre">
+  <img src="screenshots/onboarding.png" width="250" alt="Écran de bienvenue au premier lancement">
+</p>
+
+**Analyses** — répartition par catégorie, évolution sur 6 mois et classement
+
+<p align="center">
+  <img src="screenshots/statistiques.png" width="250" alt="Analyses : total du mois, nombre de dépenses, moyenne par jour et répartition">
+  <img src="screenshots/statistiques_suite.png" width="250" alt="Courbe d'évolution sur 6 mois et classement des catégories">
+  <img src="screenshots/statistiques_sombre.png" width="250" alt="Analyses en thème sombre">
+</p>
+
+**Charges fixes et réglages**
+
+<p align="center">
+  <img src="screenshots/recurrentes.png" width="250" alt="Charges fixes : total prélevé chaque mois et prochaine échéance">
+  <img src="screenshots/recurrentes_sombre.png" width="250" alt="Charges fixes en thème sombre">
   <img src="screenshots/reglages_sombre.png" width="250" alt="Réglages : budget, export PDF, mode sombre et devise">
 </p>
 
