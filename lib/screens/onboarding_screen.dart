@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'home_screen.dart';
+import '../theme/app_theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -44,8 +45,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -55,7 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 padding: const EdgeInsets.all(16.0),
                 child: TextButton(
                   onPressed: _finishOnboarding,
-                  child: const Text('Passer', style: TextStyle(color: Colors.grey)),
+                  child: Text('Passer', style: TextStyle(color: scheme.onSurfaceVariant)),
                 ),
               ),
             ),
@@ -75,12 +77,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: 140,
                           height: 140,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Colors.orange, Colors.deepOrange],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
+                            gradient: AppColors.headerGradient,
                             shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.brand.withValues(alpha: 0.3),
+                                blurRadius: 30,
+                                offset: const Offset(0, 12),
+                              ),
+                            ],
                           ),
                           child: Icon(slide.icon, size: 64, color: Colors.white),
                         ),
@@ -88,13 +93,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                          style: theme.textTheme.headlineMedium,
                         ),
                         const SizedBox(height: 16),
                         Text(
                           slide.description,
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 15, color: Colors.grey.shade600, height: 1.5),
+                          style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant, height: 1.5),
                         ),
                       ],
                     ),
@@ -113,7 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   width: _currentPage == index ? 24 : 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: _currentPage == index ? Colors.orange : Colors.grey.shade300,
+                    color: _currentPage == index ? scheme.primary : scheme.outlineVariant,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 );
@@ -127,7 +132,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: ElevatedButton(
+                child: FilledButton(
                   onPressed: () {
                     if (_currentPage == _slides.length - 1) {
                       _finishOnboarding();
@@ -138,15 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       );
                     }
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: Text(
-                    _currentPage == _slides.length - 1 ? 'Commencer' : 'Suivant',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
+                  child: Text(_currentPage == _slides.length - 1 ? 'Commencer' : 'Suivant'),
                 ),
               ),
             ),

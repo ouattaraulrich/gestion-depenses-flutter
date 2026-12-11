@@ -3,7 +3,31 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/expense.dart';
 import '../providers/settings_provider.dart';
+import '../theme/app_theme.dart';
 import '../utils/constants.dart';
+
+/// Pastille carrée arrondie affichant l'emoji d'une catégorie sur sa couleur.
+class CategoryAvatar extends StatelessWidget {
+  final String category;
+  final double size;
+
+  const CategoryAvatar({super.key, required this.category, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppCategories.getColor(category);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(size * 0.32),
+      ),
+      child: Text(AppCategories.getIcon(category), style: TextStyle(fontSize: size * 0.45)),
+    );
+  }
+}
 
 class ExpenseCard extends StatelessWidget {
   final Expense expense;
@@ -21,64 +45,97 @@ class ExpenseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final currency = context.watch<SettingsProvider>().currency;
     final formatter = NumberFormat.currency(locale: 'fr_FR', symbol: currency, decimalDigits: 0);
-    final dateFormatter = DateFormat('dd/MM/yyyy');
+    final theme = Theme.of(context);
+    final isAuto = expense.description.endsWith('(auto)');
+    final description = isAuto
+        ? expense.description.substring(0, expense.description.length - '(auto)'.length).trim()
+        : expense.description;
 
-    return Dismissible(
-      key: Key(expense.id.toString()),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        decoration: BoxDecoration(
-          color: Colors.red,
-          borderRadius: BorderRadius.circular(12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Dismissible(
+        key: ValueKey('expense-${expense.id}'),
+        direction: DismissDirection.endToStart,
+        background: Container(
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 24),
+          decoration: BoxDecoration(
+            color: AppColors.danger,
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+          ),
+          child: const Icon(Icons.delete_outline, color: Colors.white),
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
-      confirmDismiss: (direction) async {
-        return await showDialog<bool>(
-              context: context,
-              builder: (ctx) => AlertDialog(
-                title: const Text('Supprimer'),
-                content: Text('Supprimer "${expense.description}" ?'),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('Annuler'),
+        confirmDismiss: (direction) async {
+          return await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Supprimer la dépense ?'),
+                  content: Text('« $description » sera définitivement supprimée.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Annuler'),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('Supprimer'),
+                    ),
+                  ],
+                ),
+              ) ??
+              false;
+        },
+        onDismissed: (direction) => onDelete(),
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  CategoryAvatar(category: expense.category),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          description,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                expense.category,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            if (isAuto) ...[
+                              const SizedBox(width: 6),
+                              Icon(Icons.repeat, size: 13, color: theme.colorScheme.onSurfaceVariant),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
+                  const SizedBox(width: 12),
+                  Text(
+                    '-${formatter.format(expense.amount)}',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
-            ) ??
-            false;
-      },
-      onDismissed: (direction) => onDelete(),
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        child: ListTile(
-          onTap: onTap,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          leading: Hero(
-            tag: 'expense-avatar-${expense.id}',
-            child: CircleAvatar(
-              backgroundColor: Colors.orange.withValues(alpha: 0.15),
-              child: Text(AppCategories.getIcon(expense.category), style: const TextStyle(fontSize: 20)),
-            ),
-          ),
-          title: Text(expense.description, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text('${expense.category} • ${dateFormatter.format(expense.date)}'),
-          trailing: Text(
-            '-${formatter.format(expense.amount)}',
-            style: const TextStyle(
-              color: Colors.red,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
             ),
           ),
         ),

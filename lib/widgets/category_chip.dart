@@ -16,18 +16,18 @@ class CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
-        label: Text(icon != null ? '$icon $label' : label),
+        label: Text(icon != null ? '$icon  $label' : label),
         selected: selected,
         onSelected: (_) => onTap(),
-        selectedColor: Colors.orange,
+        side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant),
         labelStyle: TextStyle(
-          color: selected ? Colors.white : Colors.black87,
-          fontWeight: FontWeight.w500,
+          color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         ),
-        backgroundColor: Colors.grey.shade100,
       ),
     );
   }

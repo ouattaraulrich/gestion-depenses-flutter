@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mon_premier_app/models/expense.dart';
 import 'package:mon_premier_app/models/recurring_expense.dart';
 import 'package:mon_premier_app/providers/settings_provider.dart';
+import 'package:mon_premier_app/theme/app_theme.dart';
 import 'package:mon_premier_app/utils/constants.dart';
 import 'package:mon_premier_app/widgets/expense_card.dart';
 
@@ -65,6 +66,41 @@ void main() {
       expect(AppCategories.getIcon('Transport'), '🚕');
       expect(AppCategories.getIcon('Inconnue'), '📦');
     });
+
+    test('chaque catégorie a sa propre couleur', () {
+      final colors = AppCategories.categories.map((c) => AppCategories.getColor(c['name']!)).toSet();
+      expect(colors.length, AppCategories.categories.length);
+    });
+  });
+
+  testWidgets('ExpenseCard signale une dépense récurrente et masque « (auto) »', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => SettingsProvider(),
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: ExpenseCard(
+              expense: Expense(
+                id: 2,
+                description: 'Loyer (auto)',
+                amount: 75000,
+                category: 'Maison',
+                date: DateTime(2026, 12, 5),
+              ),
+              onTap: () {},
+              onDelete: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Loyer'), findsOneWidget);
+    expect(find.byIcon(Icons.repeat), findsOneWidget);
   });
 
   testWidgets('ExpenseCard affiche description, catégorie et montant', (tester) async {
@@ -93,8 +129,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Courses'), findsOneWidget);
-    expect(find.text('Nourriture • 11/12/2026'), findsOneWidget);
-    expect(find.textContaining('2'), findsWidgets);
+    expect(find.text('Nourriture'), findsOneWidget);
     expect(find.textContaining('€'), findsOneWidget);
+    expect(find.byIcon(Icons.repeat), findsNothing);
   });
 }

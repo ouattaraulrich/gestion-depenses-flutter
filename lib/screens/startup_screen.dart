@@ -34,10 +34,7 @@ class _StartupScreenState extends State<StartupScreen> {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: Colors.white,
-      body: Center(
-        child: CircularProgressIndicator(color: Colors.orange),
-      ),
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }

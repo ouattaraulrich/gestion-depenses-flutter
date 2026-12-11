@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/expense.dart';
 import '../providers/expense_provider.dart';
 import '../providers/settings_provider.dart';
+import '../theme/app_theme.dart';
 import '../utils/constants.dart';
 
 class AddExpenseScreen extends StatefulWidget {
@@ -21,6 +23,7 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   String _selectedCategory = AppCategories.categories.first['name']!;
   DateTime _selectedDate = DateTime.now();
+  bool _saving = false;
 
   bool get isEditing => widget.expense != null;
 
@@ -42,6 +45,9 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
     super.dispose();
   }
 
+  double? _parseAmount(String value) =>
+      double.tryParse(value.replaceAll(' ', '').replaceAll(',', '.'));
+
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -56,37 +62,46 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
 
     final provider = context.read<ExpenseProvider>();
 
     final expense = Expense(
       id: isEditing ? widget.expense!.id : null,
       description: _descriptionController.text.trim(),
-      amount: double.parse(_amountController.text.replaceAll(',', '.')),
+      amount: _parseAmount(_amountController.text)!,
       category: _selectedCategory,
       date: _selectedDate,
     );
 
-    if (isEditing) {
-      await provider.updateExpense(expense);
-    } else {
-      await provider.addExpense(expense);
+    try {
+      if (isEditing) {
+        await provider.updateExpense(expense);
+      } else {
+        await provider.addExpense(expense);
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("L'enregistrement a échoué")),
+      );
     }
-
-    if (mounted) Navigator.pop(context);
   }
 
   Future<void> _delete() async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer'),
-        content: const Text('Voulez-vous vraiment supprimer cette dépense ?'),
+        title: const Text('Supprimer la dépense ?'),
+        content: const Text('Cette action est définitive.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
+            child: const Text('Supprimer'),
           ),
         ],
       ),
@@ -100,56 +115,80 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final currency = context.watch<SettingsProvider>().currency;
+    final dateLabel = DateFormat('EEEE d MMMM yyyy', 'fr_FR').format(_selectedDate);
+
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text(isEditing ? 'Modifier la dépense' : 'Ajouter une dépense'),
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
+        title: Text(isEditing ? 'Modifier la dépense' : 'Nouvelle dépense'),
         actions: [
           if (isEditing)
             IconButton(
-              icon: const Icon(Icons.delete),
+              icon: const Icon(Icons.delete_outline),
+              color: AppColors.danger,
+              tooltip: 'Supprimer',
               onPressed: _delete,
             ),
+          const SizedBox(width: 8),
         ],
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             // Montant
-            TextFormField(
-              controller: _amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: 'Montant (${context.watch<SettingsProvider>().currency})',
-                filled: true,
-                fillColor: Theme.of(context).cardColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Montant', style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+                    TextFormField(
+                      controller: _amountController,
+                      autofocus: !isEditing,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      style: theme.textTheme.headlineLarge?.copyWith(color: scheme.onSurface),
+                      decoration: InputDecoration(
+                        hintText: '0',
+                        suffixText: currency,
+                        suffixStyle: theme.textTheme.titleLarge?.copyWith(color: scheme.onSurfaceVariant),
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Le montant est requis';
+                        }
+                        final parsed = _parseAmount(value);
+                        if (parsed == null || parsed <= 0) {
+                          return 'Montant invalide';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Le montant est requis';
-                }
-                final parsed = double.tryParse(value.replaceAll(',', '.'));
-                if (parsed == null || parsed <= 0) {
-                  return 'Montant invalide';
-                }
-                return null;
-              },
             ),
             const SizedBox(height: 16),
 
             // Description
             TextFormField(
               controller: _descriptionController,
-              decoration: InputDecoration(
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
                 labelText: 'Description',
-                filled: true,
-                fillColor: Theme.of(context).cardColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                hintText: 'Ex : courses, taxi, facture…',
+                prefixIcon: Icon(Icons.edit_note),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -158,63 +197,113 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
                 return null;
               },
             ),
-            const SizedBox(height: 16),
-
-            // Catégorie
-            DropdownButtonFormField<String>(
-              initialValue: _selectedCategory,
-              decoration: InputDecoration(
-                labelText: 'Catégorie',
-                filled: true,
-                fillColor: Theme.of(context).cardColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              items: AppCategories.categories.map((cat) {
-                return DropdownMenuItem(
-                  value: cat['name'],
-                  child: Text('${cat['icon']} ${cat['name']}'),
-                );
-              }).toList(),
-              onChanged: (value) {
-                if (value != null) setState(() => _selectedCategory = value);
-              },
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
             // Date
-            InkWell(
-              onTap: _pickDate,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: 'Date',
-                  filled: true,
-                  fillColor: Theme.of(context).cardColor,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: Text(
-                  '${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.year}',
-                ),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                onTap: _pickDate,
+                leading: const Icon(Icons.calendar_today_outlined),
+                title: const Text('Date'),
+                subtitle: Text(dateLabel[0].toUpperCase() + dateLabel.substring(1)),
+                trailing: const Icon(Icons.chevron_right),
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
-            // Bouton enregistrer
-            SizedBox(
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                child: Text(
-                  isEditing ? 'Mettre à jour' : 'Enregistrer',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-              ),
+            // Catégorie
+            Text('Catégorie', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 12),
+            GridView.count(
+              crossAxisCount: 5,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 0.78,
+              children: AppCategories.categories.map((cat) {
+                final name = cat['name']!;
+                return _CategoryTile(
+                  name: name,
+                  icon: cat['icon']!,
+                  color: AppCategories.getColor(name),
+                  selected: name == _selectedCategory,
+                  onTap: () => setState(() => _selectedCategory = name),
+                );
+              }).toList(),
             ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: FilledButton(
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+              : Text(isEditing ? 'Mettre à jour' : 'Enregistrer'),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryTile extends StatelessWidget {
+  final String name;
+  final String icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CategoryTile({
+    required this.name,
+    required this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: name,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          decoration: BoxDecoration(
+            color: selected ? color.withValues(alpha: 0.16) : scheme.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? color : scheme.outlineVariant,
+              width: selected ? 1.6 : 1,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+          child: ExcludeSemantics(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(icon, style: const TextStyle(fontSize: 22)),
+                const SizedBox(height: 4),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

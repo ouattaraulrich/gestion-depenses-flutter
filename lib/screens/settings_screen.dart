@@ -7,82 +7,84 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final settings = context.watch<SettingsProvider>();
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Paramètres'),
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
-      ),
-      body: Consumer<SettingsProvider>(
-        builder: (context, settings, _) {
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              // ---- Mode sombre ----
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: SwitchListTile(
-                  title: const Text('Mode sombre'),
-                  subtitle: const Text('Activer le thème sombre'),
-                  secondary: const Icon(Icons.dark_mode_outlined),
-                  value: settings.isDarkMode,
-                  activeThumbColor: Colors.orange,
-                  onChanged: (value) => settings.toggleDarkMode(value),
-                ),
-              ),
+      appBar: AppBar(title: const Text('Réglages')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          const _SectionLabel('Apparence'),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: SwitchListTile(
+              title: const Text('Mode sombre'),
+              subtitle: const Text('Thème foncé, plus reposant le soir'),
+              secondary: const Icon(Icons.dark_mode_outlined),
+              value: settings.isDarkMode,
+              onChanged: settings.toggleDarkMode,
+            ),
+          ),
 
-              const SizedBox(height: 16),
-
-              // ---- Devise ----
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: RadioGroup<String>(
-                  groupValue: settings.currency,
-                  onChanged: (value) {
-                    if (value != null) settings.setCurrency(value);
-                  },
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.attach_money),
-                        title: const Text('Devise'),
-                        subtitle: Text('Devise actuelle : ${settings.currency}'),
-                      ),
-                      ...SettingsProvider.availableCurrencies.map((c) {
-                        return RadioListTile<String>(
-                          title: Text(c),
-                          value: c,
-                          activeColor: Colors.orange,
-                        );
-                      }),
-                    ],
+          const _SectionLabel('Devise'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Utilisée pour afficher tous les montants',
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: SettingsProvider.availableCurrencies
+                          .map((c) => ButtonSegment<String>(value: c, label: Text(c)))
+                          .toList(),
+                      selected: {settings.currency},
+                      onSelectionChanged: (selection) => settings.setCurrency(selection.first),
+                    ),
+                  ),
+                ],
               ),
+            ),
+          ),
 
-              const SizedBox(height: 16),
+          const _SectionLabel('À propos'),
+          const Card(
+            child: ListTile(
+              leading: Icon(Icons.info_outline),
+              title: Text('Gestion Dépenses'),
+              subtitle: Text('Version 1.0 · Données enregistrées uniquement sur cet appareil'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-              // ---- À propos ----
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const ListTile(
-                  leading: Icon(Icons.info_outline),
-                  title: Text('À propos'),
-                  subtitle: Text('Gestion Dépenses v1.0 — Sauvegarde locale SQLite'),
-                ),
-              ),
-            ],
-          );
-        },
+class _SectionLabel extends StatelessWidget {
+  final String text;
+
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+      child: Text(
+        text.toUpperCase(),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          letterSpacing: 0.8,
+        ),
       ),
     );
   }

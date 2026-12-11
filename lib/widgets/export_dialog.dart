@@ -58,19 +58,19 @@ class _ExportDialogState extends State<ExportDialog> {
       content: _isExporting
           ? const Padding(
               padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(child: CircularProgressIndicator(color: Colors.orange)),
+              child: Center(child: CircularProgressIndicator()),
             )
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 ListTile(
-                  leading: const Icon(Icons.calendar_month, color: Colors.orange),
+                  leading: Icon(Icons.calendar_month, color: Theme.of(context).colorScheme.primary),
                   title: const Text('Mois en cours'),
                   subtitle: Text(DateFormat('MMMM yyyy', 'fr_FR').format(DateTime.now())),
                   onTap: () => _export(true),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.all_inbox, color: Colors.orange),
+                  leading: Icon(Icons.all_inbox, color: Theme.of(context).colorScheme.primary),
                   title: const Text('Tout exporter'),
                   subtitle: Text('${widget.allExpenses.length} dépenses au total'),
                   onTap: () => _export(false),
