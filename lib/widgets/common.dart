@@ -5,6 +5,34 @@ import '../providers/settings_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/constants.dart';
 
+/// Nom de l'application, tel qu'il s'affiche sous l'icône du téléphone.
+const appName = 'Mes Dépenses';
+
+/// Logo de l'application (le même que l'icône), aux coins arrondis.
+class AppLogo extends StatelessWidget {
+  final double size;
+
+  const AppLogo({super.key, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Logo $appName',
+      image: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.26),
+        child: Image.asset(
+          'assets/icon/icon.png',
+          width: size,
+          height: size,
+          cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+          filterQuality: FilterQuality.medium,
+        ),
+      ),
+    );
+  }
+}
+
 /// Formateur monétaire selon la devise choisie dans les réglages.
 NumberFormat moneyFormat(BuildContext context, {bool listen = true}) {
   final currency = listen

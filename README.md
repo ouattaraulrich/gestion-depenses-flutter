@@ -1,4 +1,4 @@
-# 💰 Gestion Dépenses
+# 💰 Mes Dépenses
 
 <p align="center">
   <img src="assets/icon/icon.png" width="120" alt="Icône de l'application">

@@ -426,6 +426,8 @@ class _OverviewHeader extends StatelessWidget {
                   : Row(
                       key: const ValueKey('title'),
                       children: [
+                        const AppLogo(size: 44),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -436,7 +438,7 @@ class _OverviewHeader extends StatelessWidget {
                                 style: const TextStyle(color: AppColors.nightMuted, fontSize: 13, fontWeight: FontWeight.w500),
                               ),
                               const Text(
-                                'Mes dépenses',
+                                appName,
                                 style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.3),
                               ),
                             ],

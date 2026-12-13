@@ -107,7 +107,8 @@ class SettingsScreen extends StatelessWidget {
               _SettingRow(
                 icon: Icons.info_outline_rounded,
                 color: Color(0xFF64748B),
-                title: 'Gestion Dépenses',
+                leading: AppLogo(size: 36),
+                title: appName,
                 subtitle: 'Version 1.0',
               ),
             ],
@@ -168,8 +169,12 @@ class _SettingRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
+  /// Remplace la pastille d'icône quand elle est fournie (ex. le logo).
+  final Widget? leading;
+
   const _SettingRow({
     required this.icon,
+    this.leading,
     required this.color,
     required this.title,
     required this.subtitle,
@@ -186,7 +191,7 @@ class _SettingRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            _IconSquare(icon: icon, color: color),
+            leading ?? _IconSquare(icon: icon, color: color),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

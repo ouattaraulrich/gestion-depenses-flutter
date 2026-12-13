@@ -10,6 +10,7 @@ import 'providers/settings_provider.dart';
 import 'providers/recurring_provider.dart';
 import 'screens/startup_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/common.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +35,7 @@ class MyApp extends StatelessWidget {
       child: Consumer<SettingsProvider>(
         builder: (context, settings, _) {
           return MaterialApp(
-            title: 'Gestion Dépenses',
+            title: appName,
             debugShowCheckedModeBanner: false,
             locale: const Locale('fr', 'FR'),
             supportedLocales: const [Locale('fr', 'FR')],

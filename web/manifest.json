@@ -1,6 +1,6 @@
 {
-    "name": "Gestion Dépenses",
-    "short_name": "Dépenses",
+    "name": "Mes Dépenses",
+    "short_name": "Mes Dépenses",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0F1B2D",

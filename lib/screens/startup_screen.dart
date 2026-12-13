@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'onboarding_screen.dart';
 import 'home_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common.dart';
 
 class StartupScreen extends StatefulWidget {
   const StartupScreen({super.key});
@@ -36,7 +37,19 @@ class _StartupScreenState extends State<StartupScreen> {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: AppColors.night,
-      body: Center(child: CircularProgressIndicator(color: AppColors.emerald)),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppLogo(size: 112),
+            SizedBox(height: 20),
+            Text(
+              appName,
+              style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: -0.3),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
